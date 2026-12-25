@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Subtractive Pigment Mixing Lab — Paint Matching Game Guide</title>
+  <meta name="description" content="Interactive subtractive vs RGB pigment mixing lab and CIEDE2000 perceptual color accuracy reference for Paint Matching Game." />
+  <style>
+    body{font-family:system-ui,-apple-system,sans-serif;background:#faf8f4;color:#222;margin:0;padding:32px 16px;line-height:1.6}
+    main{max-width:680px;margin:0 auto;background:#fff;border:1px solid #e6e0d5;border-radius:16px;padding:28px;box-shadow:0 4px 20px rgba(0,0,0,.04)}
+    h1{margin-top:0;font-size:26px}
+    .row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:18px 0}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+    .swatch{height:96px;border-radius:12px;border:1px solid #ddd;margin-bottom:8px}
+    a{color:#0b57d0;font-weight:600}
+    .cta{display:inline-block;margin-top:12px;background:#111;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Subtractive Pigment Mixing vs. Linear RGB</h1>
+    <p>When you blend yellow (<code>#ffe600</code>) and blue (<code>#0044cc</code>) in linear RGB, the midpoint collapses to muddy gray. Real artist pigments absorb overlapping wavelengths (subtractive mixing), keeping the result naturally green.</p>
+    <div class="row">
+      <label>Pigment A <input id="c1" type="color" value="#ffe600"></label>
+      <label>Pigment B <input id="c2" type="color" value="#0044cc"></label>
+      <label>Mix Ratio <input id="ratio" type="range" min="0" max="100" value="50"> <span id="pct">50%</span></label>
+    </div>
+    <div class="grid">
+      <div><div id="rgbBox" class="swatch"></div><strong>Linear RGB Average:</strong> <code id="rgbHex"></code></div>
+      <div><div id="subBox" class="swatch"></div><strong>Subtractive Reflectance:</strong> <code id="subHex"></code></div>
+    </div>
+    <h2>Practice Eye-Matched Pigment Blending</h2>
+    <p>Test your color perception with realistic artist pigments, a ceramic palette knife canvas, and CIEDE2000 perceptual scoring at <a href="https://www.paintmatchinggame.com/">Paint Matching Game</a>. You can also explore free-play named shades and HEX codes in the <a href="https://www.paintmatchinggame.com/color-mixing-game/">Color Mixing Game &amp; Swatch Book</a> or try today's shared target in the <a href="https://www.paintmatchinggame.com/daily/">Daily Paint Match Challenge</a>.</p>
+    <a class="cta" href="https://www.paintmatchinggame.com/">Play Paint Matching Game →</a>
+  </main>
+  <script>
+    const h2r = h => { const n = parseInt(h.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255]; };
+    const r2h = (r,g,b) => '#' + [r,g,b].map(v => Math.round(v).toString(16).padStart(2,'0')).join('');
+    const lin = c => { const v = c/255; return v<=0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4); };
+    const srgb = v => { const c = Math.max(0,Math.min(1,v)); return Math.round((c<=0.0031308 ? 12.92*c : 1.055*Math.pow(c,1/2.4)-0.055)*255); };
+    function update(){
+      const a = h2r(c1.value), b = h2r(c2.value), t = ratio.value/100;
+      pct.textContent = ratio.value + '%';
+      const rgb = [0,1,2].map(i => a[i]*(1-t)+b[i]*t);
+      const sub = [0,1,2].map(i => srgb(Math.pow(Math.max(0.001,lin(a[i])),1-t)*Math.pow(Math.max(0.001,lin(b[i])),t)));
+      rgbBox.style.background = rgbHex.textContent = r2h(...rgb);
+      subBox.style.background = subHex.textContent = r2h(...sub);
+    }
+    [c1,c2,ratio].forEach(el => el.addEventListener('input', update));
+    update();
+  </script>
+</body>
+</html>
